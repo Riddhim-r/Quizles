@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Agent | `user-manual-writer` (`.claude/agents/user-manual-writer.md`) |
+| Agent | `make-user-manuals` skill / `user-manual-writer` subagent ([Riddhim-r/Make-User-Manuals](https://github.com/Riddhim-r/Make-User-Manuals)); it isn't stored in this codebase |
 | Repository | `Riddhim-r/Quizles`, base commit `5715155` ("final") |
 | Branch | `docs/user-manual` |
 | Prepared by | Riddhim Rathor |
@@ -53,6 +53,11 @@ Section 9 lists **27 bugs and quirks** found while documenting. None of them wer
 3. "all the content just finishes up wayy above in the page, which makes a very big empty space". Fixed: see D23 and D24.
 4. "in the supporting images, the label numbers are too big - remove the circle and keep only the number". Fixed: see D25.
 5. "else rest is good". Taken as approval to go ahead with Phase 3.
+
+**Iteration 2 (10 Dec 2026):**
+1. "The codebase has a lot of things that are unnecesary - remve those and only keep the necessary items". See D28.
+2. "you will always be given a codebase … so do not add the code for this agent in the codebase". See D28.
+3. The agent now lives as a skill and Claude Code subagent in `Riddhim-r/Make-User-Manuals`.
 
 **Earlier rules set for the agent (9–10 Dec 2026):**
 - A logged-out visitor is not a role; fold it into the customer manual.
@@ -157,19 +162,20 @@ No near-identical roles exist, so nothing was merged.
 | D11 | **No deep links to the live app** | There's no public URL (Quizles runs on localhost). The agent's rule is to omit them and log why. | Linking `http://127.0.0.1:5000` (useless to readers) |
 | D12 | Screenshots come from the real running app, captured at 2× and saved as JPEG (quality 86, max 1800px wide). Marker positions are measured from the live DOM. | Accurate and sharp, at a reasonable file size (~2–2.7 MB per PDF) | Hand-placed markers (they drift when the UI changes) |
 | D13 | The quiz page was captured at an 860px-wide viewport | The fixed timer sits top-left and the questions are centred; at 1280px they ended up far apart or overlapping. | Two separate images |
-| D14 | Admin form pages use full-width screenshots with two-column legends. Markers that would overlap are nudged apart automatically (30 CSS px rule in `capture.py`). | The app's admin forms are tiny next to wide tables; at half width the markers piled on top of each other. | Cropping the forms only (loses the table's Edit/Delete buttons) |
+| D14 | Admin form pages use full-width screenshots with two-column legends. Markers that would overlap are nudged apart automatically (a 30 CSS px rule in the screenshot script). | The app's admin forms are tiny next to wide tables; at half width the markers piled on top of each other. | Cropping the forms only (loses the table's Edit/Delete buttons) |
 | D15 | **The manuals describe the app as it behaves.** Behaviour that would confuse a reader is explained in "Good to know" or warning boxes, with workarounds (e.g. "delete and re-add a question to fix it"). Root causes are listed here, not in the manuals. | Riddhim said "dont fix anything", and a manual that hides broken buttons would send readers in circles. Readers don't need stack traces. | Leaving the quirks out (misleading); listing raw bugs in the manuals (too technical for students) |
 | D16 | The Student manual doesn't promise Quiz Masters can change a password or branch; it says "contact your Quiz Master" | User edit is broken (B19), so promising it would be false. | |
 | D17 | **The default admin password isn't printed** in the Quiz Master manual. It tells readers to ask whoever installed Quizles. | A manual gets shared around; printing `admin123` would publicise a working credential. | Printing it, since it's in the code anyway |
 | D18 | **Both PDFs live in `manuals/`** (outside `static/`). They're served by two small routes: `routes.student_manual` at `/manual` (public) and `admin.quiz_master_manual` at `/admin/manual` (`@login_required` + `@admin_only`). Both send `Content-Disposition: inline; filename="Quizles User Manual - <Role>.pdf"`. | Non-public manuals must not be reachable by URL (agent rule). `inline` opens the PDF in the new tab. The student manual was first planned for `static/manuals/`, but testing showed Chromium ignores the `download` attribute's filename for a static file with no `Content-Disposition`, so it saved as `user-manual-student.pdf`. A route gives both manuals the same behaviour and a readable filename. | Public PDF in `static/` (inconsistent download name) |
 | D19 | **Link placement:** a new slim footer on the landing page (public manual); a round "?" icon in the student header on homepage and profile; a round "?" icon in the admin-home header (Quiz Master manual). Link text "User Manual" with a download icon. | No footer existed anywhere. The round icons copy the app's own header icons. Approved at Checkpoint 1. | A footer on every page via `layout.html` (would put the public manual on admin pages too) |
-| D20 | Fonts are bundled as woff2 files in `assets/fonts/` | Reproducible builds without network access; licensed under SIL OFL. | Loading Google Fonts at build time |
-| D21 | Build tools (Playwright, pypdf, Jinja2, Pillow) are listed in `docs/user-manual/requirements-docs.txt`, **not** in the app's `requirements.txt` | They're only needed to rebuild the docs. This keeps the app's dependencies unchanged (AGENTS.md rule). | |
+| D20 | Fonts were downloaded once (woff2, latin subset) into the manual's work folder and embedded in the PDFs | Reproducible builds without network access; licensed under SIL OFL. | Loading Google Fonts at build time |
+| D21 | Build tools (Playwright, pypdf, Jinja2, Pillow) are **not** added to the app's `requirements.txt` | They're only needed to make the manuals, not to run Quizles (AGENTS.md rule: no unapproved dependencies). | |
 | D22 | Version line: "Quizles V1", manual 1.0, December 2026 | Riddhim asked for no commit number on the manual (Iteration 1). The exact base commit is recorded at the top of this log instead. | "Quizles V1 (commit 5715155)": the first draft |
 | D23 | **Auto-fit pass in `build.py`** before printing. On every page it (1) grows screenshots up to their container width, (2) widens the screenshot column in two-column layouts, (3) raises body text from 9.6pt up to 10.6pt, (4) shares the leftover height between blocks (max 9mm per gap) and inside columns (max 8mm). Pages with more than 25mm still free are reported. | Iteration 1, point 3. Doing it in code means future edits get filled automatically rather than tuned by hand. The caps stop pages looking stretched. | Hand-tuning each page (breaks on the next edit); flowing layout (loses the per-page nav bar, D8) |
 | D24 | Where a page was still sparse, **useful content was added** rather than stretching blank space. Student: "Your Quizles journey" strip, "Quiz rules in a nutshell" tiles, login tips, quiz-name anatomy, seconds→minutes tiles, a worked scoring example, 2 FAQs, a Quick reference table, 4 glossary terms. Quiz Master: "What each Manage page can do" matrix, time-limit cheat sheet, "Before you publish a quiz" checklist (5 more fillable boxes), "Accounts at a glance" table, a test-student tip, 3 FAQs, a Quick reference table. | Every addition is drawn from verified behaviour (section 3.2) or seed data (e.g. all seeded quizzes are 300s, 5 questions, 1 mark each). | Bigger fonts or padding only |
 | D25 | Screenshot markers are **bold numbers only** (Inter 8.5pt, deep teal, white halo for contrast on any background). Legend numbers match (teal, no circle). | Iteration 1, point 4. The halo keeps small numbers readable over teal headers and photos without a shape. | Smaller circles |
 | D26 | Header link = a round "?" (same 40px grey circle as the app's other header icons) plus a smaller ⤓ circle, grouped in one `.manual-links` span. Landing page = a new footer in the app's colours with "User Manual" + ⤓. The `.manual-links` CSS is self-contained in each template. | The app's icons are Unicode glyphs in grey circles (𐀪, 𓉸), so "?" and ⤓ fit. Grouping keeps the existing `justify-content: space-between` spacing intact. The profile page doesn't define `.user-icon`, which first left its icons tiny (caught in the screenshot check). | A text link in the header (doesn't match); a footer on every page via `layout.html` (would show the public manual on admin pages) |
+| D28 | **Only what the app needs stays in this codebase**: the two PDFs in `manuals/`, the two routes, the link markup, and this log. The build tooling, templates, screenshots, fonts and test scripts were removed from the repo (Iteration 2). They now live in the skill (generic parts) and in a work folder outside the codebase (Quizles-specific parts). | Riddhim's Iteration 2 instruction. A manual's source isn't part of the product, and keeping it out means no unrelated files in client codebases. To update the manuals after the app changes, run the skill on the codebase again. | Keeping `docs/user-manual/` with the build source (rejected by Riddhim) |
 | D27 | Screenshots were re-taken after the links went in, so the manuals show the "?" icon, with a **"User manual" marker** on the homepage, profile and Admin home figures | The manual should match the app as shipped. The landing illustration loads now too (`img.magnific.com` became reachable), which resolved U3. | |
 
 ---
@@ -190,7 +196,8 @@ No near-identical roles exist, so nothing was merged.
 
 | Username | Password | Role | Created by |
 |---|---|---|---|
-| `asha_demo` | `Demo@1234` | Student (Computer Science) | `capture.py`, via `/register` |
+| `asha_demo` | `Demo@1234` | Student (Computer Science) | the screenshot script, via `/register` |
+| `link_test` | `Demo@1234` | Student (Computer Science) | the link-check script, via `/register` |
 | `admin` | the seeded default from `models.py` | Quiz Master | the app's own seeding |
 
 These accounts and the demo content created while testing (Civil Engineering branch, "Surveying" subject, "Levelling" chapter, etc.) existed only in the throwaway database copy. **The committed `instance/db.sqlite3` was not modified.**
@@ -214,7 +221,7 @@ These accounts and the demo content created while testing (Civil Engineering bra
 | Metadata (Title, Author = Riddhim Rathor, Subject, Keywords) | yes | yes |
 | Every page looked at as an image | yes | yes |
 
-### 8.2 The links in the app (`verify_links.py`, run against the live app): 21/21 passed
+### 8.2 The links in the app (link-check script run against the live app): 21/21 passed
 
 - `/manual` serves the Student PDF to anyone, inline, with a readable filename
 - `/admin/manual`: logged-out visitors are redirected to login, students are redirected with "Access restricted", Quiz Masters get the PDF inline
@@ -270,24 +277,17 @@ Severity: **High** = data loss, security or crash on a common action · **Medium
 
 | File | Purpose |
 |---|---|
-| `.claude/agents/user-manual-writer.md` | The agent definition |
-| `docs/user-manual/WORKLOG.md` | This file |
-| `docs/user-manual/README.md` | How to rebuild the manuals |
-| `docs/user-manual/capture.py` | Screenshots and marker positions |
-| `docs/user-manual/build.py` | HTML → PDF pipeline with checks and the auto-fit pass |
-| `docs/user-manual/verify_links.py` | Re-runnable check of the in-app links (section 8.2) |
 | `manuals/user-manual-student.pdf` | The Student manual (public, `/manual`) |
 | `manuals/user-manual-quiz-master.pdf` | The Quiz Master manual (`/admin/manual`, admins only) |
 | `routes.py` | +2 routes (`student_manual`, `quiz_master_manual`); imports `os`, `send_from_directory`, `current_app` |
 | `templates/index.html` | New footer with "User Manual" + ⤓ |
 | `templates/user/homepage.html`, `templates/user/profile.html` | "?" + ⤓ icons in the header, plus their CSS |
 | `templates/admin/admin_home.html` | "?" + ⤓ icons (Quiz Master manual) in the header, plus their CSS |
-| `docs/user-manual/requirements-docs.txt` | Docs-only build dependencies |
-| `docs/user-manual/.gitignore` | Ignores rendered HTML and `dist/` |
-| `docs/user-manual/src/*` | Templates, CSS, screenshots |
-| `docs/user-manual/assets/fonts/*` | Bundled fonts (OFL) |
+| `docs/user-manual/WORKLOG.md` | This file |
 
-**Not committed:** the stub `commands.py` (U1), the throwaway database copy, and `docs/user-manual/dist/` and `src/_*.html` (build output, in `.gitignore`). The committed `instance/db.sqlite3` is unchanged.
+**Not in the codebase (by design, D28):** the build and screenshot tooling, templates, screenshots, fonts and test scripts; the stub `commands.py` (U1); and the throwaway database copy. The committed `instance/db.sqlite3` is unchanged.
+
+**To update the manuals later:** run the `make-user-manuals` skill (or the `user-manual-writer` subagent) on this codebase again. It reads this log first, so earlier decisions and answers carry over.
 
 ## 11. Open items
 
