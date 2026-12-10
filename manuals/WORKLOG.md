@@ -59,6 +59,9 @@ Section 9 lists **27 bugs and quirks** found while documenting. None of them wer
 2. "you will always be given a codebase … so do not add the code for this agent in the codebase". See D28.
 3. The agent now lives as a skill and Claude Code subagent in `Riddhim-r/Make-User-Manuals`.
 
+**Iteration 3 (10 Dec 2026):**
+1. "keep the manuals and the worklog in one folder only". See D29.
+
 **Earlier rules set for the agent (9–10 Dec 2026):**
 - A logged-out visitor is not a role; fold it into the customer manual.
 - Merge near-identical roles, with callouts for the differences.
@@ -176,6 +179,7 @@ No near-identical roles exist, so nothing was merged.
 | D25 | Screenshot markers are **bold numbers only** (Inter 8.5pt, deep teal, white halo for contrast on any background). Legend numbers match (teal, no circle). | Iteration 1, point 4. The halo keeps small numbers readable over teal headers and photos without a shape. | Smaller circles |
 | D26 | Header link = a round "?" (same 40px grey circle as the app's other header icons) plus a smaller ⤓ circle, grouped in one `.manual-links` span. Landing page = a new footer in the app's colours with "User Manual" + ⤓. The `.manual-links` CSS is self-contained in each template. | The app's icons are Unicode glyphs in grey circles (𐀪, 𓉸), so "?" and ⤓ fit. Grouping keeps the existing `justify-content: space-between` spacing intact. The profile page doesn't define `.user-icon`, which first left its icons tiny (caught in the screenshot check). | A text link in the header (doesn't match); a footer on every page via `layout.html` (would show the public manual on admin pages) |
 | D28 | **Only what the app needs stays in this codebase**: the two PDFs in `manuals/`, the two routes, the link markup, and this log. The build tooling, templates, screenshots, fonts and test scripts were removed from the repo (Iteration 2). They now live in the skill (generic parts) and in a work folder outside the codebase (Quizles-specific parts). | Riddhim's Iteration 2 instruction. A manual's source isn't part of the product, and keeping it out means no unrelated files in client codebases. To update the manuals after the app changes, run the skill on the codebase again. | Keeping `docs/user-manual/` with the build source (rejected by Riddhim) |
+| D29 | **The PDFs and this log share one folder: `manuals/`** (moved from `docs/user-manual/WORKLOG.md`; `docs/` is gone). | Riddhim's Iteration 3 instruction: one place for everything manual-related. The folder isn't publicly served: the two routes send only the named PDFs, so `/manuals/WORKLOG.md` returns 404 and the bug list (including security issues) stays private. | Keeping the log in `docs/` (two folders) |
 | D27 | Screenshots were re-taken after the links went in, so the manuals show the "?" icon, with a **"User manual" marker** on the homepage, profile and Admin home figures | The manual should match the app as shipped. The landing illustration loads now too (`img.magnific.com` became reachable), which resolved U3. | |
 
 ---
@@ -283,7 +287,7 @@ Severity: **High** = data loss, security or crash on a common action · **Medium
 | `templates/index.html` | New footer with "User Manual" + ⤓ |
 | `templates/user/homepage.html`, `templates/user/profile.html` | "?" + ⤓ icons in the header, plus their CSS |
 | `templates/admin/admin_home.html` | "?" + ⤓ icons (Quiz Master manual) in the header, plus their CSS |
-| `docs/user-manual/WORKLOG.md` | This file |
+| `manuals/WORKLOG.md` | This file (kept next to the PDFs; see D29) |
 
 **Not in the codebase (by design, D28):** the build and screenshot tooling, templates, screenshots, fonts and test scripts; the stub `commands.py` (U1); and the throwaway database copy. The committed `instance/db.sqlite3` is unchanged.
 
