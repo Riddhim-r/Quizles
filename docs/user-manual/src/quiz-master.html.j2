@@ -1,0 +1,433 @@
+{% import 'macros.html.j2' as u with context %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ manual_title }}</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body class="quiz-master">
+
+{# ======================= COVER ======================= #}
+<section class="page cover" id="cover">
+  <div class="band"></div>
+  <div class="inner">
+    <div class="word">Quizles</div>
+    <div class="title">User Manual</div>
+    <div class="role">Quiz Master</div>
+    <div class="tag">You can manage everything under Quizles here.</div>
+    <div class="k">(„• ֊ •„)੭</div>
+    <a class="start" href="#quick-start">Start here →</a>
+    <div class="chips">
+      <a class="chip" href="#ch-home">1 · Admin home</a><a class="chip" href="#ch-content">2 · Quiz content</a>
+      <a class="chip" href="#ch-users">3 · Users</a><a class="chip" href="#faq">FAQ</a>
+    </div>
+  </div>
+  <div class="meta">
+    <div><b>Who this is for</b>Quiz Masters: the administrators who build quizzes and manage accounts</div>
+    <div><b>Prepared by</b>{{ prepared_by }}</div>
+    <div><b>Manual version</b>{{ version }} · {{ date }}</div>
+    <div><b>App version</b>{{ app_version }}</div>
+  </div>
+</section>
+
+{# ======================= CONTENTS ======================= #}
+{% call u.page('Contents') %}
+<div class="cols wide-left">
+  <div id="contents">
+    <h1>Contents</h1>
+    <div class="toc">
+      {{ u.toc('quick-start', 'Quick start', 'ch') }}
+      {{ u.toc('sec-hierarchy', 'How quiz content is organised') }}
+      {{ u.toc('ch-home', '1 · Admin home', 'ch') }}
+      {{ u.toc('sec-search', 'Searching') }}
+      {{ u.toc('sec-dashboard', 'The dashboard') }}
+      {{ u.toc('ch-content', '2 · Building quiz content', 'ch') }}
+      {{ u.toc('sec-branch', 'Branches') }}
+      {{ u.toc('sec-subject', 'Subjects') }}
+      {{ u.toc('sec-chapter', 'Chapters') }}
+      {{ u.toc('sec-quiz', 'Quizzes') }}
+      {{ u.toc('sec-question', 'Questions') }}
+      {{ u.toc('ch-users', '3 · Managing users', 'ch') }}
+      {{ u.toc('faq', 'FAQ &amp; troubleshooting', 'ch') }}
+      {{ u.toc('quick-ref', 'Quick reference', 'ch') }}
+      {{ u.toc('glossary', 'Glossary', 'ch') }}
+    </div>
+  </div>
+  <div id="tasks">
+    <h2>I want to…</h2>
+    <div class="tasks">
+      {{ u.task('sec-first-quiz', 'Publish a brand-new quiz') }}
+      {{ u.task('sec-question', 'Add questions to a quiz') }}
+      {{ u.task('sec-quiz-edit', 'Change a quiz\'s time limit') }}
+      {{ u.task('sec-branch', 'Add a new branch') }}
+      {{ u.task('sec-user-add', 'Create a student account') }}
+      {{ u.task('sec-user-delete', 'Remove a student') }}
+      {{ u.task('sec-search', 'Find a user, subject or quiz') }}
+      {{ u.task('sec-logout', 'Log out') }}
+    </div>
+    {% call u.callout('tip', 'How to use this manual') %}
+      <p>Everything in blue is clickable, including the numbers on screenshots. <strong>Good to know</strong> boxes explain how the current version behaves.</p>
+    {% endcall %}
+  </div>
+</div>
+<h2 id="matrix">What each Manage page can do</h2>
+<table class="t" style="font-size:.84em">
+  <tr><th>Page</th><th>Add</th><th>Edit</th><th>Delete</th></tr>
+  <tr><td><a href="#sec-branch">Branches</a></td><td>✓</td><td>✓</td><td>✓ only if it has no subjects or students</td></tr>
+  <tr><td><a href="#sec-subject">Subjects</a></td><td>✓</td><td>✓ re-type the name and re-pick the branch</td><td>✗ not working in this version</td></tr>
+  <tr><td><a href="#sec-chapter">Chapters</a></td><td>✓</td><td>✗ not working in this version</td><td>✓ only if it has no quizzes</td></tr>
+  <tr><td><a href="#sec-quiz">Quizzes</a></td><td>✓</td><td>✓ right in the table</td><td>✓ only with no questions and no attempts</td></tr>
+  <tr><td><a href="#sec-question">Questions</a></td><td>✓</td><td>✗ delete and add again</td><td>✓ immediately, no confirmation</td></tr>
+  <tr><td><a href="#ch-users">Users</a></td><td>✓ student accounts</td><td>✗ not working in this version</td><td>✓ only if they never took a quiz</td></tr>
+</table>
+{% endcall %}
+
+{# ======================= QUICK START ======================= #}
+{% call u.page('Quick start') %}
+<h1 id="quick-start">Quick start</h1>
+<p class="lead">As Quiz Master you build everything students practise with (branches, subjects, chapters, quizzes and questions), and you look after student accounts.</p>
+<div class="cols">
+  <div>
+    <h2>Signing in</h2>
+    <ol class="steps">
+      <li>Open Quizles and click <code>Login</code>. You use the same login page as students.</li>
+      <li>Enter the Quiz Master username and password you were given. On a new installation, Quizles creates this account automatically with the username <code>admin</code>. Ask whoever installed Quizles for its password.</li>
+      <li>You'll land on <a class="ul" href="#ch-home">Admin home</a>, which greets you with <em>"Hello, dear Admin!"</em>.</li>
+    </ol>
+    {% call u.callout('warn', 'Keep this account private') %}
+      <p>Anyone who logs in with it can create, change or delete every quiz and every student account. Always log out on shared computers.</p>
+    {% endcall %}
+  </div>
+  <div>
+    <h2>Setup checklist</h2>
+    <ul class="checklist">
+      {{ u.check('q_login', 'I logged in and reached Admin home') }}
+      {{ u.check('q_branch', 'Every branch my students belong to exists') }}
+      {{ u.check('q_subject', 'Each branch has its subjects') }}
+      {{ u.check('q_chapter', 'Each subject has its chapters') }}
+      {{ u.check('q_quiz', 'I created a quiz and set its time limit') }}
+      {{ u.check('q_question', 'I added questions with the right correct answer') }}
+      {{ u.check('q_test', 'I tried the quiz with a test student account') }}
+    </ul>
+  </div>
+</div>
+<h2 id="sec-hierarchy">How quiz content is organised</h2>
+<div class="card">
+  <p style="text-align:center; font-family:'Inter'; font-weight:700; font-style:italic; font-size:10.5pt; color:var(--teal); margin:1mm 0 2mm">
+    <a href="#sec-branch">BRANCH</a> → <a href="#sec-subject">SUBJECT</a> → <a href="#sec-chapter">CHAPTER</a> → <a href="#sec-quiz">QUIZ</a> → <a href="#sec-question">QUESTIONS</a></p>
+  <p>Each level belongs to the one before it, so <strong>create them in this order</strong>. A student sees every quiz whose subject belongs to <strong>their branch</strong>. Example: <em>Computer Science → Data Structures → Arrays and Linked Lists → "Arrays and Linked Lists - Fundamentals Quiz" → 5 questions</em>.</p>
+</div>
+<p class="see" id="sec-first-quiz">Publishing a brand-new quiz? Go through <a href="#sec-branch">Branches</a> → <a href="#sec-subject">Subjects</a> → <a href="#sec-chapter">Chapters</a> → <a href="#sec-quiz">Quizzes</a> → <a href="#sec-question">Questions</a>, skipping any level that already exists.</p>
+{% endcall %}
+
+{# ======================= 1. ADMIN HOME ======================= #}
+{% call u.page('1 · Admin home') %}
+<h1 id="ch-home"><span class="num">1</span> · Admin home</h1>
+<div class="cols wide-left">
+  <div>{{ u.shot('a-home', 'Admin home: your starting point after logging in') }}</div>
+  <div>
+    {{ u.legend('a-home', [
+      'confirms you\'re logged in as Quiz Master.',
+      'opens this manual in a new tab; ⤓ downloads it. Only Quiz Masters can open it.',
+      'opens <a href="#sec-dashboard">the dashboard</a>, with your details and charts.',
+      'logs you out straight away (see <a href="#sec-logout">Logging out</a>).',
+      'type part of a name and press Enter (<a href="#sec-search">Searching</a>).',
+      'add, rename or delete branches. <a href="#sec-branch">Go →</a>',
+      'add or change subjects. <a href="#sec-subject">Go →</a>',
+      'add or delete chapters. <a href="#sec-chapter">Go →</a>',
+      'add, edit or delete quizzes. <a href="#sec-quiz">Go →</a>',
+      'add or delete questions. <a href="#sec-question">Go →</a>',
+      'add or remove accounts. <a href="#ch-users">Go →</a>']) }}
+  </div>
+</div>
+{% call u.callout('tip', 'Getting back here') %}
+  <p>On the Subjects, Chapters, Quizzes and Questions pages, click the big <strong>Quizles</strong> title at the top to return to Admin home. The Branches and Users pages have a <strong>Back to Admin Home</strong> button at the bottom.</p>
+{% endcall %}
+<h2 id="sec-logout">Logging out</h2>
+<p>Click the round <strong>Log out</strong> button in the header (marker 4), or <code>Log out</code> on the dashboard. You'll return to the welcome page.</p>
+{% endcall %}
+
+{% call u.page('1 · Admin home') %}
+<h2 id="sec-search">Searching</h2>
+<div class="cols wide-left">
+  <div>{{ u.shot('a-search', 'Results for "network"') }}</div>
+  <div>
+    {{ u.legend('a-search', [
+      'what you searched for.',
+      'subjects whose name contains your text.',
+      'quizzes whose name contains your text.',
+      'returns to the previous page.']) }}
+  </div>
+</div>
+<p>Search looks for your text <strong>anywhere in the name</strong>, ignoring capitals: <em>"net"</em> finds <em>Network Protocols</em> and <em>Neural Networks</em>. It checks users (by name or email), subjects and quizzes. Results are a read-only list; to change something, open its Manage page.</p>
+<h2 id="sec-dashboard">The dashboard</h2>
+<div class="cols wide-left">
+  <div>{{ u.shot('a-dashboard', 'The dashboard (titled "Admin Profile" in the app)') }}</div>
+  <div>
+{{ u.legend('a-dashboard', [
+  'returns to the previous page.',
+  'your account\'s contact email.',
+  'logs you out.',
+  'a bar chart meant to show how many users are in each branch.',
+  'a pie chart of how many quizzes each branch has.']) }}
+  </div>
+</div>
+{% call u.callout('good', 'Good to know') %}
+  <p>In this version, the <em>Users Count per Branch</em> chart labels its bars "true" and "false" instead of branch names. For accurate numbers, check the Branch column on <a href="#ch-users">Manage Users</a>.</p>
+{% endcall %}
+{% endcall %}
+
+{# ======================= 2. CONTENT ======================= #}
+{% call u.page('2 · Building quiz content') %}
+<h1 id="ch-content"><span class="num">2</span> · Building quiz content</h1>
+<h2 id="sec-branch">Branches</h2>
+{{ u.shot('a-branch', 'Manage Branches', '92%') }}
+{{ u.legend('a-branch', [
+      'the branch\'s name, e.g. <em>Civil Engineering</em>.',
+      'saves it. In edit mode the button keeps this label but updates the branch.',
+      'loads the branch\'s name into the box at the top so you can change it.',
+      'asks <em>"Are you sure you want to delete this branch?"</em>, then deletes it.'], 'two') }}
+<div class="h3">Add a branch</div>
+<ol class="steps"><li>Type the name in <strong>Branch Name</strong>.</li><li>Click <code>Add Branch</code>. You'll see <em>"New branch added successfully!"</em>, and new students can now pick it when they register.</li></ol>
+<div class="h3">Rename a branch</div>
+<ol class="steps"><li>Click <code>Edit</code> next to it. Its name appears in the box at the top.</li><li>Change the name and click <code>Add Branch</code>. You'll see <em>"Branch details updated successfully!"</em>.</li></ol>
+{% call u.callout('warn', 'Before deleting a branch') %}
+  <p>Quizles can only delete a branch that has <strong>no subjects and no students</strong>. Otherwise you'll get an "Internal Server Error" page and nothing is deleted.</p>
+{% endcall %}
+{% endcall %}
+
+{% call u.page('2 · Building quiz content') %}
+<h2 id="sec-subject">Subjects</h2>
+{{ u.shot('a-subject', 'Manage Subjects', '88%') }}
+{{ u.legend('a-subject', [
+      'click it to go back to Admin home.',
+      'the subject\'s name, e.g. <em>Data Structures</em>. Names must be unique.',
+      'the branch this subject belongs to. Students in that branch will see its quizzes.',
+      'saves the subject. You\'ll see <em>"Subject saved successfully!"</em>.',
+      'opens the subject for editing (see below).',
+      'asks for confirmation.'], 'two') }}
+<div class="h3">Add a subject</div>
+<ol class="steps"><li>Type the <strong>Subject Name</strong> and choose its <strong>Branch</strong>.</li><li>Click <code>Submit</code>.</li></ol>
+<div class="h3">Change a subject</div>
+<ol class="steps"><li>Click <code>Edit</code> next to it.</li><li>The form opens <strong>empty</strong>. Type the name again (changed or not) and <strong>re-select the branch</strong>.</li><li>Click <code>Submit</code>. The subject is updated, not duplicated.</li></ol>
+{% call u.callout('good', 'Good to know') %}
+  <p>In this version, <strong>Delete</strong> on a subject asks for confirmation but doesn't remove it, and the subject stays in the list. When you edit a subject, always pick its branch again: otherwise it moves to the first branch in the list.</p>
+{% endcall %}
+{% endcall %}
+
+{% call u.page('2 · Building quiz content') %}
+<h2 id="sec-chapter">Chapters</h2>
+{{ u.shot('a-chapter', 'Manage Chapters', '88%') }}
+{{ u.legend('a-chapter', [
+      'click it to go back to Admin home.',
+      'the chapter\'s name, e.g. <em>Stacks and Queues</em>. Names must be unique across all subjects.',
+      'the subject this chapter belongs to.',
+      'saves it. You\'ll see <em>"Chapter added successfully!"</em>.',
+      'has no effect in this version (see below).',
+      'asks <em>"Are you sure?"</em>, then deletes the chapter, if it has no quizzes.'], 'two') }}
+<div class="h3">Add a chapter</div>
+<ol class="steps"><li>Type the <strong>Chapter Name</strong> and pick its <strong>Subject</strong>.</li><li>Click <code>Submit</code>.</li></ol>
+{% call u.callout('good', 'Good to know') %}
+  <p>The <strong>Edit</strong> button on a chapter doesn't change anything yet. Double-check the name and subject before you click <code>Submit</code>.</p>
+{% endcall %}
+{% call u.callout('warn', 'Deleting a chapter') %}
+  <p>Only <strong>empty</strong> chapters can be deleted. If the chapter still has quizzes, you'll get an "Internal Server Error" page and nothing changes. Delete its quizzes first.</p>
+{% endcall %}
+{% endcall %}
+
+{% call u.page('2 · Building quiz content') %}
+<h2 id="sec-quiz">Quizzes</h2>
+{{ u.shot('a-quiz', 'Manage Quizzes', '100%') }}
+{{ u.legend('a-quiz', [
+      'what students see in their quiz list. Must be unique.',
+      'the chapter it covers. The subject (and so the branch) comes from the chapter automatically.',
+      'how many questions you plan to add. It\'s for your reference only.',
+      'the time limit <strong>in seconds</strong> (300 = 5 minutes).',
+      'creates the quiz. You\'ll see <em>"Quiz added successfully!"</em>.',
+      'lets you change the name, question count and time right in the table.',
+      'asks <em>"Are you sure?"</em>, then deletes the quiz (see the rules below).'], 'two') }}
+<div class="h3">Add a quiz</div>
+<ol class="steps"><li>Fill in all four fields (every one is required).</li><li>Click <code>+ Add Quiz</code>. Then <a class="ul" href="#sec-question">add its questions</a>: a quiz with no questions is empty for students.</li></ol>
+{% endcall %}
+
+{% call u.page('2 · Building quiz content') %}
+<h3 id="sec-quiz-edit">Edit a quiz (e.g. its time limit)</h3>
+<ol class="steps"><li>Click <code>Edit</code> on the quiz's row. Its name, number of questions and time turn into boxes.</li><li>Change what you need and click <code>Save</code>.</li></ol>
+{{ u.shot('a-quiz-edit', 'A quiz row in edit mode') }}
+{{ u.legend('a-quiz-edit', [
+  'the name, number of questions and time become editable boxes.',
+  'saves your changes. You\'ll see <em>"Quiz updated successfully!"</em>.']) }}
+{% call u.callout('good', 'Good to know') %}
+  <p>Students always get <strong>every question</strong> you've added to a quiz, whatever the "No. of Questions" value says.</p>
+{% endcall %}
+<div class="cols mt">
+  <div>
+    <div class="h3" id="sec-time">Time limit cheat sheet</div>
+    <table class="t">
+      <tr><th>Type this (seconds)</th><th>Students get</th></tr>
+      <tr><td>60</td><td>1 minute</td></tr><tr><td>300</td><td>5 minutes</td></tr>
+      <tr><td>600</td><td>10 minutes</td></tr><tr><td>900</td><td>15 minutes</td></tr>
+      <tr><td>1800</td><td>30 minutes</td></tr><tr><td>3600</td><td>1 hour</td></tr>
+    </table>
+  </div>
+  <div>
+    <div class="h3">Before you publish a quiz</div>
+    <ul class="checklist">
+      {{ u.check('pub_chapter', 'It\'s attached to the right chapter (so the right branch sees it)') }}
+      {{ u.check('pub_time', 'The time limit is in seconds, not minutes') }}
+      {{ u.check('pub_questions', 'All its questions are added') }}
+      {{ u.check('pub_answers', 'Every Correct Answer is a number from 1 to 4') }}
+      {{ u.check('pub_try', 'I took it once with a test student account') }}
+    </ul>
+  </div>
+</div>
+{% call u.callout('warn', 'Deleting a quiz') %}
+  <p>A quiz can only be deleted when it has <strong>no questions</strong> and <strong>no student has attempted it</strong>. Delete its questions first. Once a quiz has been attempted, it can't be deleted; rename it instead (e.g. add "(retired)").</p>
+{% endcall %}
+{% endcall %}
+
+{% call u.page('2 · Building quiz content') %}
+<h2 id="sec-question">Questions</h2>
+{{ u.shot('a-question', 'Manage Questions', '68%') }}
+{{ u.legend('a-question', [
+      'the quiz this question belongs to, shown as <em>Quiz name - Subject</em>.',
+      'the question itself.',
+      'four answer choices. Every question needs all four.',
+      'the <strong>number</strong> of the right option: 1, 2, 3 or 4.',
+      'what a correct answer is worth (default 1).',
+      'adds the question. You\'ll see <em>"Question added successfully!"</em>.',
+      'doesn\'t load the question in this version (see below).',
+      'deletes the question <strong>immediately</strong>, with no confirmation.'], 'two') }}
+<div class="h3">Add a question</div>
+<ol class="steps"><li>Pick the <strong>Quiz</strong>, type the question and its four options.</li><li>Enter the <strong>Correct Answer</strong> as a number from 1 to 4, and the <strong>Marks</strong>.</li><li>Click <code>Save</code>.</li></ol>
+{% call u.callout('warn', 'Double-check the correct answer') %}
+  <p>Quizles accepts any number here. If you type something outside 1–4 (say 7), nobody can ever get that question right.</p>
+{% endcall %}
+{% call u.callout('good', 'Good to know') %}
+  <p><strong>Edit</strong> opens an empty form, and saving it adds a <em>new</em> question. To fix a question, <strong>delete it and add it again</strong>. Delete has no "Are you sure?" step, so click carefully.</p>
+{% endcall %}
+{% endcall %}
+
+{# ======================= 3. USERS ======================= #}
+{% call u.page('3 · Managing users') %}
+<h1 id="ch-users"><span class="num">3</span> · Managing users</h1>
+{{ u.shot('a-user', 'Manage Users', '80%') }}
+{{ u.legend('a-user', [
+      'the login name. Must be unique.',
+      'the new account\'s password. Required, or nothing is created.',
+      'type the password again. Make sure it matches, because Quizles doesn\'t check it for you.',
+      'the person\'s name.',
+      'decides which quizzes they see.',
+      'must be unique.',
+      'creates the account. You\'ll see <em>"New user added successfully!"</em>.',
+      'loads the user\'s details into the form (see below).',
+      'asks <em>"Are you sure you want to delete this user?"</em>.'], 'two') }}
+<h2 id="sec-user-add">Create a student account</h2>
+<ol class="steps"><li>Fill in every field, including a password.</li><li>Click <code>Add User</code>. Accounts created here are always <strong>student</strong> accounts.</li><li>Share the username and password with the student privately. Students can also <strong>register themselves</strong> from the login page.</li></ol>
+{% endcall %}
+
+{% call u.page('3 · Managing users') %}
+<h2 id="sec-user-delete">Remove an account</h2>
+<p>Click <code>Delete</code> and confirm. You'll see <em>"User &lt;username&gt; deleted successfully!"</em>.</p>
+{% call u.callout('warn', 'Who can be removed') %}
+  <p>Only accounts that have <strong>never taken a quiz</strong> can be deleted. Deleting an account with attempts shows an "Internal Server Error" page and nothing is removed. The original Quiz Master account can't be deleted either: Quizles replies <em>"Admin user cannot be deleted!"</em>.</p>
+{% endcall %}
+<h2 id="sec-accounts">Accounts at a glance</h2>
+<table class="t">
+  <tr><th>I want to…</th><th>Possible?</th><th>How</th></tr>
+  <tr><td>Create a student account</td><td>✓</td><td><a href="#sec-user-add">Manage Users → Add User</a></td></tr>
+  <tr><td>Let students sign themselves up</td><td>✓</td><td>They click <strong>Register here</strong> on the login page</td></tr>
+  <tr><td>Remove a student who never took a quiz</td><td>✓</td><td><code>Delete</code>, then confirm</td></tr>
+  <tr><td>Remove a student who has attempts</td><td>✗</td><td>Not possible in this version</td></tr>
+  <tr><td>Change a student's name, branch or password</td><td>✗</td><td>Not possible from Quizles in this version</td></tr>
+  <tr><td>See a student's individual scores</td><td>✗</td><td>Quiz Master pages show totals only (see <a href="#sec-dashboard">Dashboard</a>)</td></tr>
+  <tr><td>Create another Quiz Master</td><td>✗</td><td>Accounts made here are always students</td></tr>
+  <tr><td>Delete the original Quiz Master</td><td>✗</td><td>Blocked on purpose</td></tr>
+</table>
+<div class="card mt"><div class="h3">Tip: keep one test student per branch</div>
+  <p>Create a test account (e.g. <code>test_cs</code>) for each branch and use it to try every new quiz the way students will see it. Keep it rather than deleting it: once it has taken a quiz, it <a href="#sec-user-delete">can't be removed</a> anyway.</p></div>
+{% call u.callout('good', 'Good to know') %}
+  <p>In this version, saving after <strong>Edit</strong> doesn't change the existing account. If a student's name, branch or password needs changing, contact whoever maintains your Quizles installation.</p>
+{% endcall %}
+{% endcall %}
+
+{# ======================= FAQ ======================= #}
+{% call u.page('FAQ & troubleshooting') %}
+<h1 id="faq">FAQ &amp; troubleshooting</h1>
+<div class="cols">
+  <div>
+    <div class="card"><div class="h3">A student can't see a quiz</div>
+      <p>Check the chain: the quiz's <strong>chapter</strong> → that chapter's <strong>subject</strong> → that subject's <strong>branch</strong>. It must match the student's branch (shown on <a href="#ch-users">Manage Users</a>).</p></div>
+    <div class="card mt"><div class="h3">A quiz opens with no questions</div>
+      <p>Add questions on <a href="#sec-question">Manage Questions</a>, choosing that quiz in the first field.</p></div>
+    <div class="card mt"><div class="h3">How long should a quiz be?</div>
+      <p>A common rule of thumb is about a minute per question: 5 questions → <code>300</code> seconds. Use the <a href="#sec-time">cheat sheet</a> to convert.</p></div>
+    <div class="card mt"><div class="h3">A student registered in the wrong branch</div>
+      <p>Their branch can't be changed in this version. They can register again with a new username and email and choose the right branch. The old account keeps its attempts.</p></div>
+    <div class="card mt"><div class="h3">Everyone gets a question wrong</div>
+      <p>Check its <strong>Correct Answer</strong> number in the questions list. If it's wrong, delete the question and add it again with the right number (1–4).</p></div>
+  </div>
+  <div>
+    <div class="card"><div class="h3">I saw an "Internal Server Error" page</div>
+      <p>Usually one of two things. Either a name or email that must be unique was already in use (a branch, subject, chapter or quiz name, or a user's username or email), or you tried to delete something that still has items attached (see the delete rules in <a href="#ch-content">chapter 2</a> and <a href="#sec-user-delete">Remove an account</a>). Go back; nothing was changed.</p></div>
+    <div class="card mt"><div class="h3">"Access restricted. Admins only!"</div>
+      <p>You're logged in as a student, or your session ended. Log out and log in with the Quiz Master account.</p></div>
+    <div class="card mt"><div class="h3">I clicked Delete on a subject and nothing happened</div>
+      <p>That's how this version behaves. See <a href="#sec-subject">Subjects</a>.</p></div>
+    <div class="card mt"><div class="h3">How do I make another Quiz Master?</div>
+      <p>You can't from Quizles: accounts created on Manage Users are always students. See <a href="#sec-accounts">Accounts at a glance</a>.</p></div>
+  </div>
+</div>
+{% endcall %}
+
+{# ======================= GLOSSARY ======================= #}
+{% call u.page('Glossary') %}
+<h1 id="quick-ref">Quick reference</h1>
+<table class="t">
+  <tr><th>I want to…</th><th>Page</th><th>Steps</th></tr>
+  <tr><td>Publish a new quiz</td><td><a href="#sec-quiz">Manage Quizzes</a></td><td>Fill in the 4 fields → <code>+ Add Quiz</code>, then add questions</td></tr>
+  <tr><td>Add a question</td><td><a href="#sec-question">Manage Questions</a></td><td>Pick the quiz → text, 4 options, correct number, marks → <code>Save</code></td></tr>
+  <tr><td>Change a time limit</td><td><a href="#sec-quiz-edit">Manage Quizzes</a></td><td><code>Edit</code> on the row → new seconds → <code>Save</code></td></tr>
+  <tr><td>Rename a branch</td><td><a href="#sec-branch">Manage Branches</a></td><td><code>Edit</code> → new name → <code>Add Branch</code></td></tr>
+  <tr><td>Add a student</td><td><a href="#sec-user-add">Manage Users</a></td><td>Every field + password → <code>Add User</code></td></tr>
+  <tr><td>Find anything</td><td><a href="#sec-search">Admin home</a></td><td>Type in the search box → Enter</td></tr>
+  <tr><td>Log out</td><td><a href="#sec-logout">Admin home</a></td><td>The round log-out button in the header</td></tr>
+</table>
+<h1 id="glossary" class="mt">Glossary</h1>
+<div class="cols">
+  <dl class="gloss">
+    <dt>Branch</dt><dd>An engineering stream, such as Computer Science. Students belong to one branch and see only its quizzes.</dd>
+    <dt>Subject</dt><dd>A course inside a branch, such as Data Structures.</dd>
+    <dt>Chapter</dt><dd>A topic inside a subject. Quizzes are created per chapter.</dd>
+    <dt>Quiz</dt><dd>A timed set of multiple-choice questions attached to a chapter.</dd>
+    <dt>Question</dt><dd>One multiple-choice item with four options, one correct answer (1–4) and a marks value.</dd>
+  </dl>
+  <dl class="gloss">
+    <dt>Quiz Master</dt><dd>The administrator role described in this manual.</dd>
+    <dt>Student</dt><dd>A regular account that takes quizzes. There's a separate Student manual.</dd>
+    <dt>Time (s)</dt><dd>A quiz's time limit in seconds. Quizzes submit themselves when it runs out.</dd>
+    <dt>Marks</dt><dd>What a correct answer is worth. A student's score is the sum of the marks they earned.</dd>
+    <dt>Dashboard</dt><dd>The page with your details and the per-branch charts. In the app it's titled "Admin Profile".</dd>
+  </dl>
+</div>
+{% endcall %}
+
+{# ======================= BACK COVER ======================= #}
+<section class="page cover back-cover">
+  <div class="band"></div>
+  <div class="inner">
+    <div class="word" style="font-size:48pt">Quizles</div>
+    <div class="tag">Hard work drives success. Quizles sharpens minds. <span class="k">(„• ֊ •„)੭</span></div>
+    <a class="start" href="#cover">↑ Back to the cover</a>
+  </div>
+  <div class="meta">
+    <div><b>Prepared by</b>{{ prepared_by }}</div>
+    <div><b>Manual version</b>{{ version }} · {{ date }}</div>
+    <div><b>Describes</b>{{ app_version }}</div>
+    <div><b>Confidential</b>For Quiz Masters only. Please don't share it with students</div>
+  </div>
+</section>
+
+</body>
+</html>

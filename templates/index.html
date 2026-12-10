@@ -65,6 +65,18 @@
 }
 
 
+.site-footer {
+  margin: 60px auto 20px;
+  padding-top: 14px;
+  max-width: 900px;
+  border-top: 2.5px solid #2E6D76;
+  font-family: 'Irish Grover', cursive;
+  font-size: 18px;
+  color: #1B444A;
+}
+.site-footer a { color: #2E6D76; text-decoration: none; margin: 0 6px; }
+.site-footer a:hover { text-decoration: underline; }
+
 .login-btn {
   background-color: #2E6D76;
   font-family: 'Irish Grover', cursive;
@@ -99,4 +111,8 @@
   <a href="{{ url_for('routes.login') }}">
   <button class="login-btn">Login</button>
 </a>
+<footer class="site-footer">
+  <a href="{{ url_for('routes.student_manual') }}" target="_blank" rel="noopener noreferrer">User Manual</a>
+  <a href="{{ url_for('routes.student_manual') }}" download="Quizles User Manual - Student.pdf" title="Download user manual" aria-label="Download user manual">⤓</a>
+</footer>
 {% endblock %}

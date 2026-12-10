@@ -117,6 +117,12 @@
             gap: 20px;
             margin-top: 30px;
         }
+        /* User manual links (header) */
+        .manual-links { display: flex; align-items: center; gap: 6px; }
+        .manual-links a { text-decoration: none; color: #1B444A; }
+        .manual-links .user-icon { width: 40px; height: 40px; border-radius: 50%; background-color: #ccc; margin-right: 0;
+            display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: bold; }
+        .manual-links .manual-dl { width: 28px; height: 28px; font-size: 18px; }
     </style>
 {% endblock %}
 
@@ -128,6 +134,14 @@
 
     <div class="header">
         <h3>Hello, {{ username }} (˶˃ ᵕ ˂˶) </h3>
+        <span class="manual-links">
+            <a href="{{ url_for('routes.student_manual') }}" target="_blank" rel="noopener noreferrer" title="User Manual" aria-label="User Manual (opens in a new tab)">
+                <div class="user-icon">?</div>
+            </a>
+            <a href="{{ url_for('routes.student_manual') }}" download="Quizles User Manual - Student.pdf" title="Download user manual" aria-label="Download user manual">
+                <div class="user-icon manual-dl">⤓</div>
+            </a>
+        </span>
         <a href="{{ url_for('routes.profile') }}">
             <div class="user-icon">𐀪</div>
         </a>
