@@ -1,6 +1,7 @@
 from datetime import time
 from functools import wraps
-from flask import Blueprint, render_template, request, flash, redirect, url_for
+import os
+from flask import Blueprint, render_template, request, flash, redirect, url_for, send_from_directory, current_app
 from models import db, User, Branch, Subject, Chapter, Quiz, Question, Score
 from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import func, desc  
@@ -187,6 +188,30 @@ def admin_home():
     return render_template('admin/admin_home.html')
 
 # ⪼ Admin search___________________________________________________
+# ⪼ Student user manual: public (linked in the landing-page footer and the student header)
+@routes_bp.route("/manual")
+def student_manual():
+    return send_from_directory(
+        os.path.join(current_app.root_path, "manuals"),
+        "user-manual-student.pdf",
+        mimetype="application/pdf",
+        as_attachment=False,  # open in the browser tab; the download icon still saves it
+        download_name="Quizles User Manual - Student.pdf",
+    )
+
+# ⪼ Quiz Master user manual: admins only
+@admin_bp.route("/manual")
+@login_required
+@admin_only
+def quiz_master_manual():
+    return send_from_directory(
+        os.path.join(current_app.root_path, "manuals"),
+        "user-manual-quiz-master.pdf",
+        mimetype="application/pdf",
+        as_attachment=False,  # open in the browser tab; the download icon still saves it
+        download_name="Quizles User Manual - Quiz Master.pdf",
+    )
+
 @routes_bp.route("/admin/search", methods=["GET"])
 @login_required
 def admin_search():
