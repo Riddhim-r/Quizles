@@ -1,5 +1,0 @@
-# Only needed to rebuild the user manuals; the Quizles app itself does not use these.
-playwright>=1.42
-pypdf>=4.0
-Jinja2>=3.1
-Pillow>=10.0
